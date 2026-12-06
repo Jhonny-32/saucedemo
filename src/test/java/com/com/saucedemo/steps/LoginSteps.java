@@ -6,6 +6,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.telar.core.Telar;
 
 public class LoginSteps {
 
@@ -15,24 +16,24 @@ public class LoginSteps {
 
     @Given("I navigate to SauceDemo")
     public void iNavigateToSauceDemo() {
+        loginPage().open();
         loginPage().verifyLoginPageLoaded();
     }
 
-    @Given("I am logged in as {string} with password {string}")
-    public void iAmLoggedInAs(String username, String password) {
-        loginPage().enterUsername(username);
-        loginPage().enterPassword(password);
-        loginPage().clickLoginButton();
+    @Given("I am logged in with the case credentials")
+    public void iAmLoggedInWithTheCaseCredentials() {
+        loginPage().loginAs(Telar.data("username"), Telar.data("password"));
+        new ProductsPage().verifyProductsPageLoaded();
     }
 
-    @When("I enter username {string}")
-    public void iEnterUsername(String username) {
-        loginPage().enterUsername(username);
+    @When("I enter the case username")
+    public void iEnterTheCaseUsername() {
+        loginPage().enterUsername(Telar.data("username"));
     }
 
-    @And("I enter password {string}")
-    public void iEnterPassword(String password) {
-        loginPage().enterPassword(password);
+    @And("I enter the case password")
+    public void iEnterTheCasePassword() {
+        loginPage().enterPassword(Telar.data("password"));
     }
 
     @And("I click the login button")
@@ -50,9 +51,9 @@ public class LoginSteps {
         new ProductsPage().verifyProductsPageLoaded();
     }
 
-    @Then("I should see an error message")
-    public void iShouldSeeAnErrorMessage() {
-        loginPage().verifyErrorMessage();
+    @Then("I should see the case error message")
+    public void iShouldSeeTheCaseErrorMessage() {
+        loginPage().verifyErrorMessage(Telar.data("errorMessage"));
     }
 
     @And("I should remain on the login page")

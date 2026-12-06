@@ -5,26 +5,52 @@ plugins {
 group = 'co.com.saucedemo'
 version = '1.0-SNAPSHOT'
 
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
 repositories {
+    // telar-core: Artifactory en Jenkins, o el repositorio local de Telar al ejecutar en "Este equipo"
+    if (System.getenv('ARTIFACTORY_URL')) maven {
+        url = System.getenv('ARTIFACTORY_URL')
+        if (System.getenv('ARTIFACTORY_USER')) credentials { username = System.getenv('ARTIFACTORY_USER'); password = System.getenv('ARTIFACTORY_TOKEN') }
+    }
+    // Desde el IDE: telar-core publicado en este equipo con "core\gradlew publishToMavenLocal"
+    mavenLocal {
+        content { includeGroup 'io.telar' }
+    }
     mavenCentral()
 }
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    implementation("org.seleniumhq.selenium:selenium-java:4.44.0")
-    implementation("io.cucumber:cucumber-java:7.34.3")
-    testImplementation("io.cucumber:cucumber-junit:7.34.3")
+    // Datos del caso, configuración, navegador (Playwright) y evidencias desde Telar. Trae Playwright y Cucumber.
+    testImplementation 'io.telar:telar-core:0.1.0'
     testImplementation platform('io.cucumber:cucumber-bom:7.20.1')
-    testImplementation platform('org.junit:junit-bom:5.11.0')
-    testImplementation 'io.cucumber:cucumber-java'
     testImplementation 'io.cucumber:cucumber-junit-platform-engine'
+    testImplementation platform('org.junit:junit-bom:5.11.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.junit.platform:junit-platform-suite'
-    implementation 'com.aventstack:extentreports:5.1.1'
-
-    implementation 'com.microsoft.playwright:playwright:1.49.0'
+    testImplementation 'com.aventstack:extentreports:5.1.1'
 }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 test {
     useJUnitPlatform()
+}
+
+// Telar: deja listo build/run.args para lanzar cada caso en su propio proceso.
+tasks.register('prepareRun') {
+    dependsOn 'testClasses'
+    def cp = sourceSets.test.runtimeClasspath
+    def out = layout.buildDirectory.file('run.args')
+    inputs.files(cp)
+    outputs.file(out)
+    doLast { out.get().asFile.text = '-Dtelar.glue=com.com.saucedemo\n-cp "' + cp.asPath.replace(File.separator, '/') + '"\n' }
+}
+// Telar en Jenkins: un caso por invocación, con las variables TELAR_* del entorno.
+tasks.register('runCase', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.telar.core.CaseRunner'
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperty 'telar.glue', 'com.com.saucedemo'
 }
