@@ -2,37 +2,21 @@ package com.com.saucedemo.function;
 
 import com.com.saucedemo.utilities.ReportUtils;
 import io.cucumber.java.After;
-import io.cucumber.java.Before;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
+import io.cucumber.java.en.Given;
+import io.telar.core.Telar;
 
-import java.util.HashMap;
-import java.util.Map;
+public class Hooks {
 
-public class Hooks extends TextContext {
-
-    @Before
-    public void setUp() {
-        System.setProperty("webdriver.chrome.driver", "src/test/resources/configuration/chromedriver.exe");
-        ChromeOptions options = new ChromeOptions();
-        Map<String, Object> prefs = new HashMap<>();
-        prefs.put("credentials_enable_service", false);
-        prefs.put("profile.password_manager_enabled", false);
-        prefs.put("profile.password_manager_leak_detection", false);
-        options.setExperimentalOption("prefs", prefs);
-        options.addArguments("--disable-notifications");
-        options.addArguments("--disable-save-password-bubble");
-        options.addArguments("--disable-features=PasswordLeakDetection");
-        options.addArguments("--disable-web-security");
-        options.addArguments("--allow-running-insecure-content");
-        driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
-        driver.get("https://www.saucedemo.com/");
+    /** Loads from Telar the data stored for this Case ID. */
+    @Given("I load the data of case {string}")
+    public void loadCaseData(String caseId) {
+        Telar.loadTestData(caseId);
     }
 
+    /** Saves the final screenshot as evidence in Telar, closes the browser and writes the HTML report. */
     @After
-    public void getDown() {
-        driver.quit();
+    public void tearDown() {
+        Telar.close();
         ReportUtils.getInstance().flush();
     }
 }

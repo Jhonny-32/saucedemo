@@ -1,104 +1,77 @@
 package com.com.saucedemo.page;
 
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
+import com.microsoft.playwright.Locator;
+import io.telar.core.Telar;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public class LoginPage extends BasePage {
 
-    @FindBy(className = "login_logo")
-    private WebElement lbl_title;
+    private final Locator ipt_username = page.locator("#user-name");
+    private final Locator ipt_password = page.locator("#password");
+    private final Locator btn_login = page.locator("#login-button");
+    private final Locator lbl_errorMessage = page.locator(".error-message-container h3");
 
-    @FindBy(id = "user-name")
-    private WebElement ipt_username;
-
-    @FindBy(id = "password")
-    private WebElement ipt_password;
-
-    @FindBy(id = "login-button")
-    private WebElement btn_login;
-
-    @FindBy(css = ".error-message-container h3")
-    private WebElement lbl_errorMessage;
+    /** Opens the application URL of the selected Telar configuration (environment.url). */
+    public void open() {
+        page.navigate(Telar.config().getProperty("environment.url"));
+    }
 
     /** Asserts that the login button is visible, confirming the page is fully loaded. */
     public void verifyLoginPageLoaded() {
-        try {
-            waitForVisible(btn_login);
-            assertTrue(btn_login.isDisplayed(), "Login button not visible");
-            captureScreenshot("login_page_loaded");
-        } catch (Exception e) {
-            throw new RuntimeException("Login page not loaded: " + e.getMessage());
-        }
+        assertThat(btn_login).isVisible();
+        captureScreenshot("login_page_loaded");
     }
 
-    /** Clears the username field, types the given value, and asserts it was entered correctly. */
+    /** Types the given username and asserts it was entered correctly. */
     public void enterUsername(String username) {
-        try {
-            ipt_username.clear();
-            ipt_username.sendKeys(username);
-            highlightElement(ipt_username);
-            assertEquals(username, ipt_username.getAttribute("value"), "Username not entered correctly");
-            captureScreenshot("username_entered");
-        } catch (Exception e) {
-            throw new RuntimeException("Error entering username: " + e.getMessage());
-        }
+        ipt_username.fill(username);
+        highlightElement(ipt_username);
+        assertThat(ipt_username).hasValue(username);
+        captureScreenshot("username_entered");
     }
 
-    /** Clears the password field, types the given value, and asserts it is not empty. */
+    /** Types the given password and asserts it was entered correctly. */
     public void enterPassword(String password) {
-        try {
-            ipt_password.clear();
-            ipt_password.sendKeys(password);
-            highlightElement(ipt_password);
-            assertNotNull(ipt_password.getAttribute("value"), "Password field is empty");
-            captureScreenshot("password_entered");
-        } catch (Exception e) {
-            throw new RuntimeException("Error entering password: " + e.getMessage());
-        }
+        ipt_password.fill(password);
+        highlightElement(ipt_password);
+        assertThat(ipt_password).hasValue(password);
+        captureScreenshot("password_entered");
     }
 
-    /** Clicks the login button and returns the ProductsPage (valid for successful logins). */
+    /** Clicks the login button. */
     public void clickLoginButton() {
-        try {
-            btn_login.click();
-            highlightElement(btn_login);
-            captureScreenshot("login_clicked");
-        } catch (Exception e) {
-            throw new RuntimeException("Error clicking login: " + e.getMessage());
-        }
+        highlightElement(btn_login);
+        btn_login.click();
+        captureScreenshot("login_clicked");
+    }
+
+    /** Opens the application and logs in with the given credentials. */
+    public void loginAs(String username, String password) {
+        open();
+        verifyLoginPageLoaded();
+        enterUsername(username);
+        enterPassword(password);
+        clickLoginButton();
     }
 
     /** Confirms a successful login by asserting that the Products page is displayed. */
     public void verifySuccessfulLogin() {
-        try {
-            new ProductsPage().verifyProductsPageLoaded();
-            captureScreenshot("login_successful");
-        } catch (Exception e) {
-            throw new RuntimeException("Login verification failed: " + e.getMessage());
-        }
+        new ProductsPage().verifyProductsPageLoaded();
+        captureScreenshot("login_successful");
     }
 
-    /** Waits for the error banner to appear and asserts it is visible (negative login scenario). */
-    public void verifyErrorMessage() {
-        try {
-            waitForVisible(lbl_errorMessage);
-            highlightElement(lbl_errorMessage);
-            assertTrue(lbl_errorMessage.isDisplayed(), "Error message not displayed");
-            captureScreenshot("error_message_displayed");
-        } catch (Exception e) {
-            throw new RuntimeException("Error verifying error message: " + e.getMessage());
-        }
+    /** Asserts that the error banner is visible and contains the expected message (negative login scenario). */
+    public void verifyErrorMessage(String expectedMessage) {
+        assertThat(lbl_errorMessage).isVisible();
+        highlightElement(lbl_errorMessage);
+        assertThat(lbl_errorMessage).containsText(expectedMessage);
+        captureScreenshot("error_message_displayed");
     }
 
     /** Asserts that the login button is still present, confirming the user stayed on the login page. */
     public void verifyRemainsOnLoginPage() {
-        try {
-            assertTrue(btn_login.isDisplayed(), "Not on login page");
-            captureScreenshot("remains_on_login_page");
-        } catch (Exception e) {
-            throw new RuntimeException("Error checking login page: " + e.getMessage());
-        }
+        assertThat(btn_login).isVisible();
+        captureScreenshot("remains_on_login_page");
     }
 }

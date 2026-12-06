@@ -4,6 +4,7 @@ import com.com.saucedemo.page.CheckoutPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.telar.core.Telar;
 
 public class CheckoutSteps {
 
@@ -11,19 +12,19 @@ public class CheckoutSteps {
         return new CheckoutPage();
     }
 
-    @And("I enter first name {string}")
-    public void iEnterFirstName(String firstName) {
-        checkoutPage().enterFirstName(firstName);
+    @And("I enter the case first name")
+    public void iEnterTheCaseFirstName() {
+        checkoutPage().enterFirstName(Telar.data("firstName"));
     }
 
-    @And("I enter last name {string}")
-    public void iEnterLastName(String lastName) {
-        checkoutPage().enterLastName(lastName);
+    @And("I enter the case last name")
+    public void iEnterTheCaseLastName() {
+        checkoutPage().enterLastName(Telar.data("lastName"));
     }
 
-    @And("I enter postal code {string}")
-    public void iEnterPostalCode(String postalCode) {
-        checkoutPage().enterPostalCode(postalCode);
+    @And("I enter the case postal code")
+    public void iEnterTheCasePostalCode() {
+        checkoutPage().enterPostalCode(Telar.data("postalCode"));
     }
 
     @And("I click the continue button")
@@ -41,8 +42,8 @@ public class CheckoutSteps {
         checkoutPage().clickFinish();
     }
 
-    @Then("I should see the order confirmation message {string}")
-    public void iShouldSeeTheOrderConfirmationMessage(String message) {
-        checkoutPage().verifyOrderConfirmation(message);
+    @Then("I should see the case confirmation message")
+    public void iShouldSeeTheCaseConfirmationMessage() {
+        checkoutPage().verifyOrderConfirmation(Telar.data("confirmationMessage"));
     }
 }

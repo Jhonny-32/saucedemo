@@ -1,17 +1,17 @@
 # SauceDemo Test Automation
 
-Selenium WebDriver + Cucumber + Java automation framework for [SauceDemo](https://www.saucedemo.com/), covering login, product browsing, cart management, and end-to-end checkout.
+Playwright (Java) + Cucumber automation framework for [SauceDemo](https://www.saucedemo.com/), covering login, product browsing, cart management, and end-to-end checkout. Test data lives in **Telar**: each scenario row has a `Case ID`, and the values it uses (username, password, ...) are stored and edited in Telar, not in the code.
 
 ## Prerequisites
 
 | Tool | Version |
 |------|---------|
-| Java JDK | 11 or higher |
+| Java JDK | 21 |
 | Gradle | 8.x (wrapper included) |
-| Google Chrome | Latest stable |
-| ChromeDriver | Matching your Chrome version |
+| Google Chrome | Latest stable (`playwright.browser.channel=chrome`) |
+| Telar | Running, with the `SAUCEDEMO` project |
 
-> The project includes a ChromeDriver binary at `src/test/resources/configuration/chromedriver.exe` (Windows). If your Chrome version differs, replace it with the matching driver from [chromedriver.chromium.org](https://chromedriver.chromium.org/downloads).
+No WebDriver binary is needed: Playwright drives Chrome directly.
 
 ## Clone the Repository
 
@@ -26,22 +26,42 @@ cd saucedemo
 saucedemo/
 ├── src/test/
 │   ├── java/com/com/saucedemo/
-│   │   ├── function/        # Hooks (browser setup/teardown) and TextContext
-│   │   ├── page/            # Page Object classes (BasePage, LoginPage, ProductsPage, ...)
-│   │   ├── runner/          # JUnit Platform Suite runner
+│   │   ├── function/        # Hooks: load the case data from Telar, evidence and browser close
+│   │   ├── page/            # Page Objects with Playwright locators (BasePage, LoginPage, ...)
+│   │   ├── runner/          # JUnit Platform Suite runner (IDE)
 │   │   ├── steps/           # Cucumber step definitions
 │   │   └── utilities/       # ExtentReports, screenshot, highlight helpers
 │   └── resources/
-│       ├── configuration/   # ChromeDriver binary
+│       ├── configuration/   # Configuration.properties (IDE only)
 │       ├── features/        # Gherkin feature files (TC-001 to TC-005)
 │       └── cucumber.properties
 ├── reports/                 # Generated HTML report and screenshots (git-ignored)
-└── build.gradle
+└── build.gradle             # prepareRun / runCase tasks used by Telar
 ```
+
+## Test Data in Telar
+
+Every `Scenario Outline` name ends with `[<Case ID>]` and its first step is `I load the data of case "<Case ID>"`. In Telar, *Administrar datos → Sincronizar con GitHub* creates the cases; the data is edited there.
+
+| Case ID | Test case | Telar fields |
+|---------|-----------|--------------|
+| `SAUCE_LOGIN_STANDARD_USER` | TC-001 | `username`, `password` |
+| `SAUCE_LOGIN_INVALID_CREDENTIALS` | TC-002 | `username`, `password`, `errorMessage` |
+| `SAUCE_PRODUCTS_PRICE_LOW_HIGH` | TC-003 | `username`, `password`, `sortOption` |
+| `SAUCE_CART_ADD_FIRST_PRODUCT` | TC-004 | `username`, `password`, `cartCount` |
+| `SAUCE_CHECKOUT_E2E` | TC-005 | `username`, `password`, `firstName`, `lastName`, `postalCode`, `confirmationMessage` |
+
+To add a case, add a row to the `Examples` table with a new `Case ID`, sync, and fill in its data in Telar.
 
 ## Running the Tests
 
-### Run all tests
+### From Telar
+
+Create an execution in the `SAUCEDEMO` project: *Este equipo* uses the "Local con ventana" configuration, Jenkins uses "Jenkins sin ventana". Each case runs in its own process (`prepareRun` / `runCase`), sequentially or in parallel, and the final screenshot is saved as evidence.
+
+### From the IDE
+
+Telar must be running, `telar-core` published in the local Maven repository, and the read-only token (user menu → *Generar token*) saved in `%USERPROFILE%\.telar\token` or in `TELAR_API_TOKEN`. The browser and URL come from `src/test/resources/configuration/Configuration.properties`.
 
 ```bash
 ./gradlew test
@@ -75,7 +95,7 @@ Available tags:
 
 ## Test Report
 
-After execution, open the HTML report:
+After an IDE execution, open the HTML report:
 
 ```
 reports/index.html
@@ -196,8 +216,9 @@ Each step includes a screenshot with element highlight (red border). The report 
 
 ## Tech Stack
 
-- **Selenium WebDriver** 4.44.0
-- **Cucumber** 7.34.3 (BDD / Gherkin)
+- **Playwright for Java** (through `telar-core`)
+- **Cucumber** 7.20.1 (BDD / Gherkin)
 - **JUnit 5** (JUnit Platform Suite runner)
 - **ExtentReports** 5.1.1 (HTML test report)
+- **Telar** (`io.telar:telar-core`): test data, configuration, evidence and remote execution
 - **Gradle** 8.x (build tool)
