@@ -1,0 +1,64 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      caso:
+        description: Caso a ejecutar
+        type: choice
+        default: Todos
+        # Al agregar un caso a los features, añádelo también aquí.
+        options:
+          - Todos
+          - SAUCE_LOGIN_STANDARD_USER
+          - SAUCE_LOGIN_INVALID_CREDENTIALS
+          - SAUCE_PRODUCTS_PRICE_LOW_HIGH
+          - SAUCE_CART_ADD_FIRST_PRODUCT
+          - SAUCE_CHECKOUT_E2E
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: SauceDemo
+    # Versión fija: Playwright 1.55 (la que trae telar-core) no conoce versiones de Ubuntu más nuevas.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          ./gradlew testClasses
+      - name: Instalar Chrome y dependencias
+        run: ./gradlew installBrowsers
+      - name: Ejecutar pruebas
+        env:
+          # Solo tiene valor al ejecutar a mano; en push y pull request corren todos.
+          CASE_ID: ${{ inputs.caso || 'Todos' }}
+          # Valor de relleno: los datos salen de ci/telar, no del Telar real.
+          TELAR_API_TOKEN: ci
+          # Se usa Chrome; evita que Playwright descargue además Chromium, Firefox y WebKit.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          # Sirve los datos de los casos en la misma dirección que usa Telar en local.
+          python3 -m http.server 5000 --bind 127.0.0.1 --directory ci/telar &
+          # Chrome se abre con ventana (headless=false), así que necesita una pantalla virtual.
+          xvfb-run ./gradlew ciTest
+      - name: Guardar reporte
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-saucedemo
+          path: reports/
+          retention-days: 30

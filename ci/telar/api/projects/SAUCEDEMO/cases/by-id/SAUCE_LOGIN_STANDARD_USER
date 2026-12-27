@@ -1,0 +1,13 @@
+{
+  "caseId": "SAUCE_LOGIN_STANDARD_USER",
+  "customData": [
+    {
+      "name": "username",
+      "value": "standard_user"
+    },
+    {
+      "name": "password",
+      "value": "secret_sauce"
+    }
+  ]
+}

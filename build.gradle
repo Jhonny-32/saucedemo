@@ -17,6 +17,11 @@ repositories {
     mavenLocal {
         content { includeGroup 'io.telar' }
     }
+    // GitHub Actions: copia de telar-core incluida en el repositorio (carpeta libs)
+    maven {
+        url = file('libs')
+        content { includeGroup 'io.telar' }
+    }
     mavenCentral()
 }
 
@@ -53,4 +58,31 @@ tasks.register('runCase', JavaExec) {
     mainClass = 'io.telar.core.CaseRunner'
     systemProperty 'file.encoding', 'UTF-8'
     systemProperty 'telar.glue', 'com.com.saucedemo'
+}
+// GitHub Actions: instala Chrome y las dependencias de Linux que necesita Playwright.
+tasks.register('installBrowsers', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    args 'install', '--with-deps', 'chrome'
+}
+// GitHub Actions: ejecuta todos los features, sin el filtro de tags de RunCucumberTest.
+// Con la variable CASE_ID ejecuta solo ese caso.
+tasks.register('ciTest', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.cucumber.core.cli.Main'
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperty 'cucumber.publish.quiet', 'true'
+    args '--glue', 'com.com.saucedemo',
+         '--plugin', 'com.com.saucedemo.utilities.CucumberReportListener',
+         '--plugin', 'pretty', '--monochrome', 'classpath:features'
+    def caseId = System.getenv('CASE_ID')
+    if (caseId && caseId != 'Todos') {
+        args '--name', "\\[${caseId}\\]\$"
+        // Cucumber termina bien aunque no encuentre escenarios: se comprueba antes que el caso exista.
+        def features = fileTree('src/test/resources/features')
+        doFirst {
+            if (!features.any { it.text.contains("| ${caseId} ") }) throw new GradleException("No existe el caso ${caseId} en los features")
+        }
+    }
 }

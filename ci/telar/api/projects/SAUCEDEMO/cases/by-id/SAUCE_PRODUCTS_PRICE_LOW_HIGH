@@ -1,0 +1,17 @@
+{
+  "caseId": "SAUCE_PRODUCTS_PRICE_LOW_HIGH",
+  "customData": [
+    {
+      "name": "username",
+      "value": "standard_user"
+    },
+    {
+      "name": "password",
+      "value": "secret_sauce"
+    },
+    {
+      "name": "sortOption",
+      "value": "Price (low to high)"
+    }
+  ]
+}
