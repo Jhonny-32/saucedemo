@@ -93,6 +93,15 @@ Available tags:
 | `@Checkout` | TC-005 |
 | `@E2E` | TC-005 |
 
+### In GitHub Actions
+
+`.github/workflows/playwright.yml` runs the 5 cases on every push and pull request to `main`, or manually from the *Actions* tab. It uses the `ciTest` Gradle task, which ignores the tag filter of `RunCucumberTest`. The HTML report is attached to each run as the `reporte-saucedemo` artifact.
+
+GitHub cannot reach Telar, so CI does not report to it and uses copies kept in this repository:
+
+- `ci/telar/`: data of each case. When you add a case or change its data in Telar, update the file named after its `Case ID` here too.
+- `libs/`: `telar-core`. When you publish a new version, copy it here too.
+
 ## Test Report
 
 After an IDE execution, open the HTML report:

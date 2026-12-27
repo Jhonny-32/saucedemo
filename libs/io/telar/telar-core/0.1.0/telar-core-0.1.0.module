@@ -1,0 +1,99 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.telar",
+    "module": "telar-core",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.microsoft.playwright",
+          "module": "playwright",
+          "version": {
+            "requires": "1.55.0"
+          }
+        },
+        {
+          "group": "io.cucumber",
+          "module": "cucumber-java",
+          "version": {
+            "requires": "7.20.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "telar-core-0.1.0.jar",
+          "url": "telar-core-0.1.0.jar",
+          "size": 18363,
+          "sha512": "1ab13ad60b455024f4966b92fcea9b3a45fa076df28a9cb4fcf5923ac04c667e8a1b1ba83d759bf9ed7f62874c50a4d7ae9f906199c2df811b03f880de011f04",
+          "sha256": "0dddd6b2dbdf4c0e4dd90762e534af3a6dad45049e7437d146f801c256b57ffc",
+          "sha1": "9efbc8ea08ea1daa824c0c6b0d6e6238e746b1ee",
+          "md5": "5eed041ac6dd8fcfd9838b39e8f9464e"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.fasterxml.jackson.core",
+          "module": "jackson-databind",
+          "version": {
+            "requires": "2.18.2"
+          }
+        },
+        {
+          "group": "com.microsoft.playwright",
+          "module": "playwright",
+          "version": {
+            "requires": "1.55.0"
+          }
+        },
+        {
+          "group": "io.cucumber",
+          "module": "cucumber-java",
+          "version": {
+            "requires": "7.20.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "telar-core-0.1.0.jar",
+          "url": "telar-core-0.1.0.jar",
+          "size": 18363,
+          "sha512": "1ab13ad60b455024f4966b92fcea9b3a45fa076df28a9cb4fcf5923ac04c667e8a1b1ba83d759bf9ed7f62874c50a4d7ae9f906199c2df811b03f880de011f04",
+          "sha256": "0dddd6b2dbdf4c0e4dd90762e534af3a6dad45049e7437d146f801c256b57ffc",
+          "sha1": "9efbc8ea08ea1daa824c0c6b0d6e6238e746b1ee",
+          "md5": "5eed041ac6dd8fcfd9838b39e8f9464e"
+        }
+      ]
+    }
+  ]
+}

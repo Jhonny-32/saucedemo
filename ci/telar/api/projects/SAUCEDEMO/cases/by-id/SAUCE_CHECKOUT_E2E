@@ -1,0 +1,29 @@
+{
+  "caseId": "SAUCE_CHECKOUT_E2E",
+  "customData": [
+    {
+      "name": "username",
+      "value": "standard_user"
+    },
+    {
+      "name": "password",
+      "value": "secret_sauce"
+    },
+    {
+      "name": "firstName",
+      "value": "John"
+    },
+    {
+      "name": "lastName",
+      "value": "Doe"
+    },
+    {
+      "name": "postalCode",
+      "value": "12345"
+    },
+    {
+      "name": "confirmationMessage",
+      "value": "Thank you for your order!"
+    }
+  ]
+}

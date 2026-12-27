@@ -1,0 +1,17 @@
+{
+  "caseId": "SAUCE_CART_ADD_FIRST_PRODUCT",
+  "customData": [
+    {
+      "name": "username",
+      "value": "standard_user"
+    },
+    {
+      "name": "password",
+      "value": "secret_sauce"
+    },
+    {
+      "name": "cartCount",
+      "value": "1"
+    }
+  ]
+}
