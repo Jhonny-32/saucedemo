@@ -6,19 +6,24 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    # Una casilla por caso; el nombre es su Case ID. Sin marcar ninguna corren todos.
+    # Al agregar un caso a los features, añade aquí su casilla.
     inputs:
-      caso:
-        description: Caso a ejecutar
-        type: choice
-        default: Todos
-        # Al agregar un caso a los features, añádelo también aquí.
-        options:
-          - Todos
-          - SAUCE_LOGIN_STANDARD_USER
-          - SAUCE_LOGIN_INVALID_CREDENTIALS
-          - SAUCE_PRODUCTS_PRICE_LOW_HIGH
-          - SAUCE_CART_ADD_FIRST_PRODUCT
-          - SAUCE_CHECKOUT_E2E
+      SAUCE_LOGIN_STANDARD_USER:
+        description: TC-001 Login correcto
+        type: boolean
+      SAUCE_LOGIN_INVALID_CREDENTIALS:
+        description: TC-002 Login con credenciales inválidas
+        type: boolean
+      SAUCE_PRODUCTS_PRICE_LOW_HIGH:
+        description: TC-003 Ordenar productos por precio
+        type: boolean
+      SAUCE_CART_ADD_FIRST_PRODUCT:
+        description: TC-004 Agregar producto al carrito
+        type: boolean
+      SAUCE_CHECKOUT_E2E:
+        description: TC-005 Compra completa
+        type: boolean
 
 permissions:
   contents: read
@@ -44,13 +49,16 @@ jobs:
         run: ./gradlew installBrowsers
       - name: Ejecutar pruebas
         env:
-          # Solo tiene valor al ejecutar a mano; en push y pull request corren todos.
-          CASE_ID: ${{ inputs.caso || 'Todos' }}
+          # Casillas marcadas al ejecutar a mano; en push y pull request no hay y corren todos.
+          CASILLAS: ${{ toJSON(inputs) }}
           # Valor de relleno: los datos salen de ci/telar, no del Telar real.
           TELAR_API_TOKEN: ci
           # Se usa Chrome; evita que Playwright descargue además Chromium, Firefox y WebKit.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
+          CASE_IDS=$(jq -r '. // {} | to_entries | map(select(.value == true) | .key) | join(",")' <<< "$CASILLAS")
+          export CASE_IDS
+          echo "Casos a ejecutar: ${CASE_IDS:-todos}"
           # Sirve los datos de los casos en la misma dirección que usa Telar en local.
           python3 -m http.server 5000 --bind 127.0.0.1 --directory ci/telar &
           # Chrome se abre con ventana (headless=false), así que necesita una pantalla virtual.

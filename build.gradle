@@ -66,7 +66,7 @@ tasks.register('installBrowsers', JavaExec) {
     args 'install', '--with-deps', 'chrome'
 }
 // GitHub Actions: ejecuta todos los features, sin el filtro de tags de RunCucumberTest.
-// Con la variable CASE_ID ejecuta solo ese caso.
+// Con la variable CASE_IDS (separados por comas) ejecuta solo esos casos.
 tasks.register('ciTest', JavaExec) {
     dependsOn 'testClasses'
     classpath = sourceSets.test.runtimeClasspath
@@ -76,13 +76,14 @@ tasks.register('ciTest', JavaExec) {
     args '--glue', 'com.com.saucedemo',
          '--plugin', 'com.com.saucedemo.utilities.CucumberReportListener',
          '--plugin', 'pretty', '--monochrome', 'classpath:features'
-    def caseId = System.getenv('CASE_ID')
-    if (caseId && caseId != 'Todos') {
-        args '--name', "\\[${caseId}\\]\$"
-        // Cucumber termina bien aunque no encuentre escenarios: se comprueba antes que el caso exista.
+    def caseIds = (System.getenv('CASE_IDS') ?: '').split(',').findAll()
+    if (caseIds) {
+        args '--name', "\\[(${caseIds.join('|')})\\]\$"
+        // Cucumber termina bien aunque no encuentre escenarios: se comprueba antes que los casos existan.
         def features = fileTree('src/test/resources/features')
         doFirst {
-            if (!features.any { it.text.contains("| ${caseId} ") }) throw new GradleException("No existe el caso ${caseId} en los features")
+            def missing = caseIds.findAll { id -> !features.any { it.text.contains("| ${id} ") } }
+            if (missing) throw new GradleException("No existen en los features: ${missing.join(', ')}")
         }
     }
 }
