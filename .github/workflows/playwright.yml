@@ -6,6 +6,19 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      caso:
+        description: Caso a ejecutar
+        type: choice
+        default: Todos
+        # Al agregar un caso a los features, añádelo también aquí.
+        options:
+          - Todos
+          - SAUCE_LOGIN_STANDARD_USER
+          - SAUCE_LOGIN_INVALID_CREDENTIALS
+          - SAUCE_PRODUCTS_PRICE_LOW_HIGH
+          - SAUCE_CART_ADD_FIRST_PRODUCT
+          - SAUCE_CHECKOUT_E2E
 
 permissions:
   contents: read
@@ -31,6 +44,8 @@ jobs:
         run: ./gradlew installBrowsers
       - name: Ejecutar pruebas
         env:
+          # Solo tiene valor al ejecutar a mano; en push y pull request corren todos.
+          CASE_ID: ${{ inputs.caso || 'Todos' }}
           # Valor de relleno: los datos salen de ci/telar, no del Telar real.
           TELAR_API_TOKEN: ci
           # Se usa Chrome; evita que Playwright descargue además Chromium, Firefox y WebKit.
